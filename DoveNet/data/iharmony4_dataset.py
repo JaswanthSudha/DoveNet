@@ -40,13 +40,13 @@ class Iharmony4Dataset(BaseDataset):
         self.isTrain = opt.isTrain
         if opt.isTrain==True:
             print('loading training file: ')
-            self.trainfile = opt.dataset_root+'IHD_train.txt'
+            self.trainfile = os.path.join(opt.dataset_root, 'IHD_train.txt')
             with open(self.trainfile,'r') as f:
                     for line in f.readlines():
                         self.image_paths.append(os.path.join(opt.dataset_root,line.rstrip()))
         elif opt.isTrain==False:
             print('loading test file')
-            self.trainfile = opt.dataset_root+'IHD_test.txt'
+            self.trainfile = os.path.join(opt.dataset_root, 'IHD_test.txt')
             with open(self.trainfile,'r') as f:
                     for line in f.readlines():
                         self.image_paths.append(os.path.join(opt.dataset_root,line.rstrip()))

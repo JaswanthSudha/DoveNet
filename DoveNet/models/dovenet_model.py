@@ -319,7 +319,11 @@ class DoveNetModel(BaseModel):
         # specify the training losses you want to print out. The training/test scripts will call <BaseModel.get_current_losses>
         self.loss_names = ['G_GAN', 'G_L1', 'D_real', 'D_fake', 'D_gp', 'D_global', 'D_local', 'G_global', 'G_local']
         # specify the images you want to save/display. The training/test scripts will call <BaseModel.get_current_visuals>
-        self.visual_names = ['comp', 'real', 'cap', 'output', 'mask', 'real_f', 'fake_f', 'bg']
+        # For inference mode with no real images, only show available outputs
+        if hasattr(opt, 'dataset_mode') and opt.dataset_mode == 'inference':
+            self.visual_names = ['comp', 'output', 'mask']
+        else:
+            self.visual_names = ['comp', 'real', 'cap', 'output', 'mask', 'real_f', 'fake_f', 'bg']
         # specify the models you want to save to the disk. The training/test scripts will call <BaseModel.save_networks> and <BaseModel.load_networks>
         if self.isTrain:
             self.model_names = ['G', 'D']
@@ -355,11 +359,19 @@ class DoveNetModel(BaseModel):
             input (dict): include the data itself and its metadata information.
         """
         self.comp = input['comp'].to(self.device)
-        self.real = input['real'].to(self.device)
+        # Handle inference mode where real image might not be available
+        if 'real' in input:
+            self.real = input['real'].to(self.device)
+            self.real_f = self.real * self.mask
+            self.bg = self.real * (1 - self.mask)
+        else:
+            # For inference mode, set real to None or use composite as placeholder
+            self.real = None
+            self.real_f = None
+            self.bg = None
+            
         self.inputs = input['inputs'].to(self.device)
         self.mask = self.inputs[:, 3:4, :, :]
-        self.real_f = self.real * self.mask
-        self.bg = self.real * (1 - self.mask)
 
     def forward(self):
         """Run forward pass; called by both functions <optimize_parameters> and <test>."""

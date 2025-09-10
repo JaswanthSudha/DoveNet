@@ -12,8 +12,8 @@ from util.visualizer import save_images
 from util import html,util
 
 from skimage import data, img_as_float
-from skimage.measure import compare_mse as mse
-from skimage.measure import compare_psnr as psnr
+from skimage.metrics import mean_squared_error as mse
+from skimage.metrics import peak_signal_noise_ratio as psnr
 
 if __name__ == '__main__':
     opt = TestOptions().parse()  # get test options
@@ -55,8 +55,8 @@ if __name__ == '__main__':
             if label=='comp':
                 comp=util.tensor2im(im_data)
                 comp=np.array(comp, dtype=np.float32)
-        mse_score_op = mse(output,real)
-        psnr_score_op = psnr(real,output,data_range=output.max() - output.min())
+        mse_score_op = mse(output, real)
+        psnr_score_op = psnr(real, output, data_range=output.max() - output.min())
         print('%s | mse %0.2f | psnr %0.2f' % (image_name,mse_score_op,psnr_score_op))
 
     webpage.save()  # save the HTML
